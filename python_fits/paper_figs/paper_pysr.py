@@ -35,12 +35,12 @@ def legend_panel(handles, name):
 
 
 def benchmark():
-    absbT = sorted(set(np.abs(bT))); cmap = plt.cm.viridis; bLc = np.linspace(-8.5, 8.5, 300)
+    absbT = sorted(set(np.abs(bT))); bLc = np.linspace(-8.5, 8.5, 300)
     for ie, ev in enumerate(ETAS):
         fig, ax = ps.new_panel(f"({LET[ie]})"); ax.set_position([0.185, 0.175, 0.64, 0.70])
         me = eta == ev
         for i, ab in enumerate(absbT):
-            col = cmap(ab / max(absbT))
+            col = ps.ABS_BT_COLORS[int(ab)]
             for sgn, face in ((1, col), (-1, "white")):
                 m = me & (bT == sgn * ab)
                 if m.any():
@@ -49,7 +49,8 @@ def benchmark():
             for fn, ls, _ in MODELS.values():
                 ax.plot(bLc, ok * fn(ev, bLc, ab), ls=ls, color=col, lw=1.0)
         ax.set_xlabel(r"$b_L/a$"); ax.set_ylabel(r"$\tilde A^{\mathrm{Re}}_{2B}$", fontsize=10); ax.text(0.97, 0.96, rf"$\eta={ev}$", transform=ax.transAxes, ha="right", va="top")
-        cax = fig.add_axes([0.875, 0.175, 0.03, 0.70]); cb = fig.colorbar(cm.ScalarMappable(norm=plt.Normalize(0, max(absbT)), cmap=cmap), cax=cax)
+        cax = fig.add_axes([0.875, 0.175, 0.03, 0.70]); ab_ = np.array(absbT, dtype=int); cmq = mc.ListedColormap([ps.ABS_BT_COLORS[k] for k in ab_]); nq = mc.BoundaryNorm(np.append(ab_, ab_[-1] + 1) - 0.5, cmq.N)
+        cb = fig.colorbar(cm.ScalarMappable(norm=nq, cmap=cmq), cax=cax, ticks=ab_)
         cb.ax.set_title(r"$|b_T|/a$", fontsize=9, pad=3); cb.ax.tick_params(labelsize=8, length=2)
         ps.save(fig, f"{OUT}/bench_eta{ev}.pdf")
     hs = [Line2D([0], [0], color="k", ls=v[1], lw=1.5, label=v[2]) for v in MODELS.values()]

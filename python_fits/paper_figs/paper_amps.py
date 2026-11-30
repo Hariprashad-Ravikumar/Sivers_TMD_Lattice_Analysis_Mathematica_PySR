@@ -29,13 +29,12 @@ def load(amp, pl):
 
 
 def cbar_bt(fig, bts, rect):
-    cmap = plt.cm.viridis
-    cols = cmap(np.linspace(0.0, 0.95, len(bts)))
+    cols = [ps.BT_COLORS[int(b)] for b in bts]            # one fixed colour per signed b_T
     cm_ = mc.ListedColormap(cols)
     norm = mc.BoundaryNorm(np.append(bts, bts[-1] + 1) - 0.5, cm_.N)
     cax = fig.add_axes(rect)
-    cb = fig.colorbar(cm.ScalarMappable(norm=norm, cmap=cm_), cax=cax, ticks=bts[bts % 2 == 0] if len(bts) > 9 else bts)
-    cb.ax.set_title(r"$b_T/a$", fontsize=9, pad=3); cb.ax.tick_params(labelsize=8, length=2)
+    cb = fig.colorbar(cm.ScalarMappable(norm=norm, cmap=cm_), cax=cax, ticks=bts)     # a tick on every b_T so the blocks can be counted
+    cb.ax.set_title(r"$b_T/a$", fontsize=9, pad=3); cb.ax.tick_params(labelsize=6.5, length=2, pad=1.5)
     return {b: cols[i] for i, b in enumerate(bts)}
 
 

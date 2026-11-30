@@ -13,6 +13,12 @@ CYCLE = [OKABE[k] for k in ("blue", "vermillion", "green", "pink", "orange", "sk
 QCOL = dict(ReA2B=OKABE["blue"], ImA2B=OKABE["vermillion"], f1=OKABE["green"], f1T=OKABE["pink"], ky=OKABE["orange"], xky=OKABE["sky"], ReA12B=OKABE["pink"])
 # one colour per momentum, used wherever curves for P_L=-1..-4 are compared
 PLCOL = {1: OKABE["blue"], 2: OKABE["vermillion"], 3: OKABE["green"], 4: OKABE["orange"]}
+# 7 colours spread over the whole rainbow for |b_T|/a = 1..7 (Fig. 9)
+ABS_BT_COLORS = {1: "#5E10A8", 2: "#0050E6", 3: "#00ADB5", 4: "#00A04A", 5: "#F5A300", 6: "#E01E1E", 7: "#C10CC1"}
+# one colour per signed transverse separation b_T/a = -7..+7: dark, saturated rainbow (no yellow / light green), ordered violet -> red -> plum
+BT_COLORS = {-7: "#5E10A8", -6: "#3427D6", -5: "#0050E6", -4: "#0A92E0", -3: "#00ADB5", -2: "#00A04A", -1: "#1D7A1D", 0: "#8A6A00",
+             1: "#F5A300", 2: "#EE6A00", 3: "#E01E1E", 4: "#B3002D", 5: "#D6006E", 6: "#C10CC1", 7: "#6B0F4A"}
+
 
 
 def apply():
