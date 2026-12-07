@@ -16,7 +16,7 @@ COL = [ps.OKABE["blue"], ps.OKABE["green"], ps.OKABE["vermillion"]]
 
 
 def compute(PL):
-    SC = -PL; nodes, b2ref = [18, 20, 25, 32], 18
+    SC = -PL; nodes, b2ref = [18, 20, 25, 32], 18   # SC = |PL|; P.b = PL*bL, so P.b > 0 rows are bL < 0
     pbs_all = {"ReA2B": [0, 3 * SC, 4 * SC], "ImA2B": [3 * SC, 4 * SC], "ReA12B": [0, 3 * SC, 4 * SC]}
     qm = {0: "quad", 3 * SC: "lin", 4 * SC: "quad"}; lin, quad = {}, {}
     for amp, pbs in pbs_all.items():

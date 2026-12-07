@@ -1,7 +1,7 @@
 """
 Factorization ratio test: F(P.b, b^2) = G(P.b) * H(b^2)  at fixed eta, PL.
 
-P.b = -PL * bL,  b^2 = bL^2 + bT^2.  Cuts: P.b != 0, |b| >= 3a.
+P.b = PL * bL (Euclidean lattice dot product),  b^2 = bL^2 + bT^2.  Cuts: P.b != 0, |b| >= 3a.
 Ratios are formed per jackknife sample, then reduced with jackknife_vectorized.
 
   R(b^2)  = F(x1, b^2) / F(x2, b^2)   -> flat in b^2 if factorized (= G(x1)/G(x2))
@@ -64,7 +64,7 @@ def load_lines(filepath, eta_val, PL, b2_min=9.0, include_zero=False):
     eta, bL, bT = raw[:, 0], raw[:, 1], raw[:, 2]
     samples = raw[:, 3:]
 
-    P_dot_b = -1.0 * PL * bL
+    P_dot_b = 1.0 * PL * bL   # Euclidean lattice dot product; P.b > 0 selects bL < 0 for PL < 0
     b_sq = bL**2 + bT**2
     pb_mask = (P_dot_b >= 0) if include_zero else (P_dot_b > 0)
     mask = np.isclose(eta, eta_val) & pb_mask & (b_sq >= b2_min)
@@ -409,7 +409,7 @@ if __name__ == "__main__":
     args = ap.parse_args()
 
     PL, eta_val = args.PL, args.eta
-    SC = -PL   # P.b = -PL*bL: all P.b nodes of the PL=-1 script are multiplied by |PL|
+    SC = -PL   # |PL|; P.b = PL*bL: all P.b nodes of the PL=-1 script are multiplied by |PL|
     R_pair, R_nodes = (4*SC, 3*SC), [18, 20, 32]   # overlap of P.b=3 {18,45} and P.b=4 {17,20,32}
     S_pairs, S_nodes = [(18, 20), (20, 32)], [3*SC, 4*SC]   # only P.b=3,4 lines span these b^2
 

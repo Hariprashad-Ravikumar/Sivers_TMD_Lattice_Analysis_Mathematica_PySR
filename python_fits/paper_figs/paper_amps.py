@@ -8,17 +8,21 @@ from matplotlib import cm, colors as mc
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paper_style as ps
 
+FS = 10     # all text in the amplitude panels is 10 pt, the size of the body text of the paper
 ROOT = "/Users/hariprashadravikumar/Lattice_QCD_TMD_PhD/sivers_TMD_PhD_project"
 H5 = f"{ROOT}/save_h5_A12B_A2B"
 OUT = f"{ROOT}/python_fits/paper_figs/out/amps"
 AMPL = {"ReA2B": r"$\tilde A^{\mathrm{Re}}_{2B}$", "ImA2B": r"$\tilde A^{\mathrm{Im}}_{2B}$", "ReA12B": r"$\tilde A^{\mathrm{Re}}_{12B}$", "ImA12B": r"$\tilde A^{\mathrm{Im}}_{12B}$"}
-LETTER = {"ReA2B": "(a)", "ImA2B": "(b)", "ReA12B": "(c)", "ImA12B": "(d)"}
-# appendix figures for P_L=-3,-4 are laid out as rows = amplitude, columns = (P_L=-3, P_L=-4); ImA12B has its own figure (3D row, then 2D row)
+# every P_L uses the same figure: rows = (ReA2B, ImA2B, ReA12B), columns = (3D, eta=8 slice) -> (a)..(f).
+# ImA12B: P_L=-2 has its own one-column figure (3D (a) over eta=8 (b)); P_L=-1,-3,-4 share one figure,
+# rows = P_L (-1, -3, -4), columns = (3D, eta=8) -> (a)..(f).
 def tag(amp, pl, kind):
-    if pl in (3, 4):
-        if amp == "ImA12B": return "(" + "abcd"[(0 if kind == "3d" else 2) + (pl - 3)] + ")"
-        return "(" + "abcdef"[2 * ["ReA2B", "ImA2B", "ReA12B"].index(amp) + (pl - 3)] + ")"
-    return LETTER[amp]
+    k = 0 if kind == "3d" else 1
+    if amp == "ImA12B":
+        row = 0 if pl == 2 else [1, 3, 4].index(pl)
+    else:
+        row = ["ReA2B", "ImA2B", "ReA12B"].index(amp)
+    return "(" + "abcdef"[2 * row + k] + ")"
 
 
 def load(amp, pl):
@@ -34,7 +38,7 @@ def cbar_bt(fig, bts, rect):
     norm = mc.BoundaryNorm(np.append(bts, bts[-1] + 1) - 0.5, cm_.N)
     cax = fig.add_axes(rect)
     cb = fig.colorbar(cm.ScalarMappable(norm=norm, cmap=cm_), cax=cax, ticks=bts)     # a tick on every b_T so the blocks can be counted
-    cb.ax.set_title(r"$b_T/a$", fontsize=9, pad=3); cb.ax.tick_params(labelsize=6.5, length=2, pad=1.5)
+    cb.ax.set_title(r"$b_T/a$", fontsize=FS, pad=3); cb.ax.tick_params(labelsize=FS, length=2, pad=1.5)
     return {b: cols[i] for i, b in enumerate(bts)}
 
 
@@ -47,22 +51,22 @@ def panel3d(amp, pl):
         ax.scatter(D["eta"][m], D["bL"][m], D["mean"][m], color=cmap[b], s=9, edgecolors="k", linewidths=0.2, depthshade=False)
         for x_, y_, z_, e_ in zip(D["eta"][m], D["bL"][m], D["mean"][m], D["err"][m]):
             ax.plot([x_, x_], [y_, y_], [z_ - e_, z_ + e_], color=cmap[b], lw=0.6, alpha=0.6)
-    ax.set_xlabel(r"$\eta|v|/a$", fontsize=8.5, labelpad=-2); ax.set_ylabel(r"$b_L/a$", fontsize=8.5, labelpad=-2)
-    ax.set_zlabel(AMPL[amp], fontsize=9, labelpad=-6)
-    ax.tick_params(labelsize=7, pad=-3); ax.view_init(elev=20, azim=-50)
+    ax.set_xlabel(r"$\eta|v|/a$", fontsize=FS, labelpad=-2); ax.set_ylabel(r"$b_L/a$", fontsize=FS, labelpad=-2)
+    ax.set_zlabel(AMPL[amp], fontsize=FS, labelpad=-6)
+    ax.tick_params(labelsize=FS, pad=-3); ax.view_init(elev=20, azim=-50)
     ax.set_box_aspect((1, 1.05, 0.8), zoom=1.0)
-    ps.tag(fig, tag(amp, pl, "3d"))
+    fig.text(0.015, 0.975, tag(amp, pl, "3d"), va="top", ha="left", fontsize=FS, fontweight="bold")
     ps.save(fig, f"{OUT}/amp3d_{amp}_PL{pl}.pdf")
 
 
 def panel2d(amp, pl, eta=8):
-    D = load(amp, pl); fig, ax = ps.new_panel(); ax.set_position([0.185, 0.175, 0.64, 0.70]); ps.tag(fig, tag(amp, pl, "2d"))
+    D = load(amp, pl); fig, ax = ps.new_panel(); ax.set_position([0.185, 0.175, 0.64, 0.70]); fig.text(0.015, 0.975, tag(amp, pl, "2d"), va="top", ha="left", fontsize=FS, fontweight="bold")
     sel = np.isclose(D["eta"], eta); bts = np.unique(D["bT"][sel])
     cmap = cbar_bt(fig, bts, [0.875, 0.175, 0.03, 0.70])
     for b in bts:
         m = sel & (D["bT"] == b)
         ax.errorbar(D["bL"][m], D["mean"][m], D["err"][m], fmt="o", color=cmap[b], ms=3.2, mec="k", mew=0.2, elinewidth=0.8, capsize=1.5)
-    ax.set_xlabel(r"$b_L/a$"); ax.set_ylabel(AMPL[amp], fontsize=10)
+    ax.set_xlabel(r"$b_L/a$", fontsize=FS); ax.set_ylabel(AMPL[amp], fontsize=FS); ax.tick_params(labelsize=FS)
     ps.save(fig, f"{OUT}/amp2d_eta{eta}_{amp}_PL{pl}.pdf")
 
 
